@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8" />
+<title>Ringkasan Kehadiran Harian → Bulanan & Tahunan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+:root {
+--primary: #005b96;
+--primary-soft: #e3f2fd;
+--bg: #f5f7fb;
+--card-bg: #ffffff;
+--text-main: #222;
+--text-soft: #555;
+--border-soft: #d0d7e2;
+}
+* { box-sizing: border-box; }
+body {
+margin: 0;
+font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+sans-serif;
+background: var(--bg);
+color: var(--text-main);
+}
+header {
+background: linear-gradient(135deg, #004c80, #0077c2);
+color: #fff;
+padding: 1rem 1.2rem;
+}
+header h1 {
+margin: 0;
+font-size: 1.25rem;
+font-weight: 600;
+}
+header p {
+margin: 0.25rem 0 0;
+font-size: 0.9rem;
+opacity: 0.9;
+}
+main {
+padding: 1rem;
+max-width: 1100px;
+margin: 0 auto;
+}
+.card {
+background: var(--card-bg);
+border-radius: 0.6rem;
+box-shadow: 0 2px 6px rgba(15, 35, 52, 0.1);
+padding: 0.9rem 1rem;
+}
+h2 {
+margin: 0 0 0.5rem;
+font-size: 1rem;
+display: flex;
+align-items: center;
+gap: 0.4rem;
+}
+.badge {
+display: inline-flex;
+align-items: center;
+border-radius: 999px;
+padding: 0.15rem 0.6rem;
+font-size: 0.75rem;
+background: rgba(255, 255, 255, 0.25);
+border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.controls {
+display: flex;
+flex-wrap: wrap;
+gap: 0.6rem;
+align-items: center;
+margin-top: 0.4rem;
+}
+label {
+font-size: 0.8rem;
+color: var(--text-soft);
+display: block;
+margin-bottom: 0.15rem;
+}
+.field {
+display: flex;
+flex-direction: column;
+gap: 0.1rem;
+}
+.field.inline {
+flex-direction: row;
+align-items: center;
+gap: 0.4rem;
+}
+.field.inline label {
+margin: 0;
+white-space: nowrap;
+}
+select,
+input[type="file"] {
+font: inherit;
+padding: 0.35rem 0.5rem;
+border-radius: 0.4rem;
+border: 1px solid var(--border-soft);
+background: #fff;
+min-width: 0;
+}
+input[type="file"] {
+padding: 0.2rem 0.5rem;
+font-size: 0.8rem;
+}
+button {
+font: inherit;
+border-radius: 999px;
+border: none;
+padding: 0.4rem 0.9rem;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+gap: 0.35rem;
+white-space: nowrap;
+}
+.btn-primary {
+background: var(--primary);
+color: #fff;
+}
+.btn-soft {
+background: var(--primary-soft);
+color: var(--text-main);
+border: 1px solid var(--border-soft);
+}
+.btn-ghost {
+background: transparent;
+border: 1px solid var(--border-soft);
+color: var(--text-soft);
+}
+.btn-primary:hover {
+filter: brightness(1.05);
+}
+.btn-soft:hover,
+.btn-ghost:hover {
+background: #e1ecff;
+}
+.tagline {
+font-size: 0.8rem;
+color: var(--text-soft);
+margin-top: 0.2rem;
+}
+.summary-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+gap: 0.6rem;
+margin-top: 0.6rem;
+}
+.summary-card {
+background: var(--primary-soft);
+border-radius: 0.6rem;
+padding: 0.6rem 0.7rem;
+border: 1px solid #c5dcff;
+}
+.summary-label {
+font-size: 0.75rem;
+color: var(--text-soft);
+}
+.summary-value {
+margin-top: 0.2rem;
+font-size: 1.1rem;
+font-weight: 600;
+}
+.summary-sub {
+font-size: 0.75rem;
+margin-top: 0.15rem;
+color: var(--text-soft);
+}
+.view-tabs {
+display: inline-flex;
+border-radius: 999px;
+border: 1px solid var(--border-soft);
+overflow: hidden;
+margin-top: 0.3rem;
+}
+.view-tab {
+padding: 0.3rem 0.8rem;
+font-size: 0.8rem;
+cursor: pointer;
+border: none;
+background: transparent;
+color: var(--text-soft);
+}
+.view-tab.active {
+background: var(--primary);
+color: #fff;
+}
+.table-wrapper {
+margin-top: 0.8rem;
+border-radius: 0.6rem;
+border: 1px solid var(--border-soft);
+background: #fff;
+overflow: auto;
+max-height: 70vh;
+}
+table {
+border-collapse: collapse;
+width: 100%;
+min-width: 420px;
+font-size: 0.8rem;
+}
+th,
+td {
+padding: 0.45rem 0.5rem;
+border-bottom: 1px solid #edf0f7;
+text-align: right;
+}
+th {
+position: sticky;
+top: 0;
+background: #f4f7ff;
+z-index: 1;
+font-weight: 600;
+color: var(--text-soft);
+}
+th:first-child,
+td:first-child {
+text-align: left;
+}
+tr:nth-child(even) td {
+background: #fafbff;
+}
+tr:hover td {
+background: #eef4ff;
+}
+.hint {
+font-size: 0.75rem;
+color: var(--text-soft);
+margin-top: 0.4rem;
+}
+.error {
+font-size: 0.8rem;
+color: #b00020;
+margin-top: 0.3rem;
+}
+#chartContainer {
+margin-top: 0.8rem;
+}
+#chartCanvas {
+width: 100%;
+display: block;
+}
+@media print {
+header {
+background: #ffffff;
+color: #000;
+border-bottom: 1px solid #ccc;
+}
+header p {
+display: none;
+}
+main {
+padding: 0.5rem;
+}
+.no-print {
+display: none !important;
+}
+body {
+background: #fff;
+}
+.card {
+box-shadow: none;
+border: 1px solid #ccc;
+}
+.table-wrapper {
+max-height: none;
+overflow: visible;
+}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Ringkasan Kehadiran Harian → Bulanan & Tahunan</h1>
+<p>Kira peratus kehadiran berdasarkan data harian, dipuratakan mengikut bulan dan tahun untuk pembentangan & cetakan.</p>
+</header>
+
+<main>
+<section class="card">
+<h2>💾 Data Harian & Kawalan <span class="badge">Import CSV · Bulanan / Tahunan</span></h2>
+
+<div class="controls">
+<div class="field">
+<label for="csvInput">Fail CSV Kehadiran Harian</label>
+<input type="file" id="csvInput" accept=".csv" />
+</div>
+
+<div class="field">
+<label for="yearSelect">Tahun (untuk paparan Bulanan)</label>
+<select id="yearSelect">
+<option value="">— Pilih selepas import —</option>
+</select>
+</div>
+
+<div class="field inline no-print">
+<label>Paparan</label>
+<div class="view-tabs">
+<button type="button" class="view-tab active" data-view="bulanan">Bulanan</button>
+<button type="button" class="view-tab" data-view="tahunan">Tahunan</button>
+</div>
+</div>
+
+<button class="btn-primary no-print" id="btnPrint" type="button">
+🖨️ Cetak
+</button>
+
+<button class="btn-soft no-print" id="btnExport" type="button">
+⬇️ Export CSV Paparan
+</button>
+
+<button class="btn-ghost no-print" id="btnReset" type="button">
+♻️ Reset
+</button>
+</div>
+
+<div class="tagline">
+Struktur disaran: <strong>Tarikh, Tahun, Bulan, JumlahHadir, JumlahMurid</strong>
+(Tahun & Bulan boleh dikosongkan – app akan kira dari Tarikh).
+</div>
+
+<div id="errorBox" class="error" style="display:none;"></div>
+
+<!-- Ringkasan -->
+<div class="summary-grid" id="summaryGrid"></div>
+
+<!-- Graf -->
+<div id="chartContainer">
+<canvas id="chartCanvas" height="230"></canvas>
+<div class="hint">
+Graf menunjukkan <strong>peratus kehadiran purata</strong> ikut paparan semasa (Bulanan / Tahunan).
+</div>
+</div>
+
+<!-- Jadual -->
+<div class="table-wrapper" id="tableWrapper" style="display:none;">
+<table id="dataTable"></table>
+</div>
+
+<div class="hint">
+Tip: Untuk cetak, pilih <em>Landscape</em> & skala ±90% dalam tetapan print browser.
+</div>
+</section>
+</main>
+
+<script>
+// --- Konfigurasi asas ---
+const monthKeys = ["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogos","Sep","Okt","Nov","Dis"];
+const monthIndexFromKey = {
+Jan:0,Feb:1,Mac:2,Apr:3,Mei:4,Jun:5,
+Jul:6,Ogos:7,Sep:8,Okt:9,Nov:10,Dis:11
+};
+
+// Data harian: {date, year, monthKey, hadir, murid, pct}
+let dailyData = [];
+let currentView = "bulanan"; // 'bulanan' atau 'tahunan'
+let currentYear = "";
+
+// Elemen UI
+const csvInput = document.getElementById("csvInput");
+const yearSelect = document.getElementById("yearSelect");
+const viewTabs = document.querySelectorAll(".view-tab");
+const btnPrint = document.getElementById("btnPrint");
+const btnReset = document.getElementById("btnReset");
+const btnExport = document.getElementById("btnExport");
+const errorBox = document.getElementById("errorBox");
+const summaryGrid = document.getElementById("summaryGrid");
+const tableWrapper = document.getElementById("tableWrapper");
+const dataTable = document.getElementById("dataTable");
+const chartCanvas = document.getElementById("chartCanvas");
+
+// --- Utiliti ---
+function normalizeHeader(h){
+return h.toString().trim().toLowerCase().replace(/\s+/g,"").replace(/[^a-z0-9]/g,"");
+}
+function showError(msg){
+errorBox.textContent = msg;
+errorBox.style.display = "block";
+}
+function clearError(){
+errorBox.textContent = "";
+errorBox.style.display = "none";
+}
+function formatPercent(num){
+if(isNaN(num)) return "-";
+return num.toFixed(1) + "%";
+}
+function formatDate(d){
+if(!(d instanceof Date)) return "";
+const dd = String(d.getDate()).padStart(2,"0");
+const mm = String(d.getMonth()+1).padStart(2,"0");
+const yy = d.getFullYear();
+return `${dd}/${mm}/${yy}`;
+}
+
+// --- Parser CSV ke data harian ---
+function parseDailyCSV(text){
+const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l.length>0);
+if(lines.length < 2) throw new Error("Fail CSV kosong atau tiada data.");
+
+const headerCells = lines[0].split(",").map(c=>c.trim());
+const normHeaders = headerCells.map(normalizeHeader);
+
+const idx = {
+tarikh: normHeaders.indexOf("tarikh"),
+tahun: normHeaders.indexOf("tahun"),
+bulan: normHeaders.indexOf("bulan"),
+hadir: normHeaders.indexOf("jumlahhadir") !== -1 ? normHeaders.indexOf("jumlahhadir") : normHeaders.indexOf("hadir"),
+murid: normHeaders.indexOf("jumlahmurid") !== -1 ? normHeaders.indexOf("jumlahmurid") : normHeaders.indexOf("murid")
+};
+
+if(idx.tarikh === -1){
+throw new Error("Pastikan ada lajur 'Tarikh' dalam header CSV.");
+}
+if(idx.hadir === -1 || idx.murid === -1){
+throw new Error("Pastikan ada lajur 'JumlahHadir' dan 'JumlahMurid' dalam header CSV.");
+}
+
+const records = [];
+for(let i=1;i<lines.length;i++){
+const row = lines[i].split(",").map(c=>c.trim());
+if(row.every(c=>c==="")) continue;
+
+const tarikhStr = idx.tarikh < row.length ? row[idx.tarikh] : "";
+let date = new Date(tarikhStr);
+if(isNaN(date)){
+// cuba format dd/mm/yyyy
+const parts = tarikhStr.split(/[\/\-\.]/);
+if(parts.length === 3){
+let [d,m,y] = parts;
+if(y.length === 2) y = "20"+y;
+date = new Date(Number(y), Number(m)-1, Number(d));
+}
+}
+if(isNaN(date)) continue; // abaikan baris tarikh rosak
+
+let year = idx.tahun !== -1 && idx.tahun < row.length && row[idx.tahun] ? Number(row[idx.tahun]) : date.getFullYear();
+if(isNaN(year)) year = date.getFullYear();
+
+let monthKey;
+if(idx.bulan !== -1 && idx.bulan < row.length && row[idx.bulan]){
+const bRaw = row[idx.bulan].toString().trim().toLowerCase();
+const mapB = {
+jan:"Jan",januari:"Jan",
+feb:"Feb",februari:"Feb",
+mac:"Mac",mar:"Mac",march:"Mac",
+apr:"Apr",april:"Apr",
+mei:"Mei",may:"Mei",
+jun:"Jun",june:"Jun",
+jul:"Jul",july:"Jul",
+ogos:"Ogos",ogst:"Ogos",aug:"Ogos",august:"Ogos",
+sep:"Sep",sept:"Sep",september:"Sep",
+okt:"Okt",oct:"Okt",october:"Okt",
+nov:"Nov",november:"Nov",
+dis:"Dis",dec:"Dis",december:"Dis"
+};
+monthKey = mapB[bRaw];
+}
+if(!monthKey){
+const m = date.getMonth(); // 0-11
+monthKey = monthKeys[m];
+}
+
+const hadirVal = idx.hadir < row.length ? parseFloat(row[idx.hadir].replace(",", ".")) : NaN;
+const muridVal = idx.murid < row.length ? parseFloat(row[idx.murid].replace(",", ".")) : NaN;
+const hadir = isNaN(hadirVal) ? 0 : hadirVal;
+const murid = isNaN(muridVal) ? 0 : muridVal;
+const pct = murid > 0 ? hadir/murid : NaN;
+
+if(murid <= 0) continue; // abaikan hari tanpa murid
+
+records.push({
+date,
+year,
+monthKey,
+hadir,
+murid,
+pct
+});
+}
+return records;
+}
+
+// --- Kiraan ringkasan ---
+
+// Bulanan untuk 1 tahun: hasil [{monthKey, days, avgPct, sumHadir, sumMurid}]
+function computeMonthlyStats(year){
+const dataYear = dailyData.filter(r=>r.year === Number(year));
+const stats = [];
+monthKeys.forEach(m=>{
+const arr = dataYear.filter(r=>r.monthKey === m);
+const days = arr.length;
+if(days === 0){
+stats.push({
+monthKey:m,
+days:0,
+avgPct:NaN,
+sumHadir:0,
+sumMurid:0
+});
+} else {
+const sumPct = arr.reduce((s,r)=>s+(isNaN(r.pct)?0:r.pct),0);
+const sumHadir = arr.reduce((s,r)=>s+r.hadir,0);
+const sumMurid = arr.reduce((s,r)=>s+r.murid,0);
+stats.push({
+monthKey:m,
+days,
+avgPct: sumPct/days,
+sumHadir,
+sumMurid
+});
+}
+});
+return stats;
+}
+
+// Tahunan: [{year, days, avgPct, sumHadir, sumMurid}]
+function computeYearlyStats(){
+const byYear = {};
+dailyData.forEach(r=>{
+if(!byYear[r.year]) byYear[r.year] = [];
+byYear[r.year].push(r);
+});
+const years = Object.keys(byYear).map(y=>Number(y)).sort((a,b)=>a-b);
+const stats = [];
+years.forEach(y=>{
+const arr = byYear[y];
+const days = arr.length;
+const sumPct = arr.reduce((s,r)=>s+(isNaN(r.pct)?0:r.pct),0);
+const sumHadir = arr.reduce((s,r)=>s+r.hadir,0);
+const sumMurid = arr.reduce((s,r)=>s+r.murid,0);
+stats.push({
+year:y,
+days,
+avgPct: days>0 ? sumPct/days : NaN,
+sumHadir,
+sumMurid
+});
+});
+return stats;
+}
+
+// --- UI: isi senarai tahun ---
+function populateYearSelect(){
+const years = Array.from(new Set(dailyData.map(d=>d.year))).sort((a,b)=>a-b);
+yearSelect.innerHTML = '<option value="">— Pilih Tahun —</option>';
+years.forEach(y=>{
+const opt = document.createElement("option");
+opt.value = y;
+opt.textContent = y;
+yearSelect.appendChild(opt);
+});
+if(years.length){
+currentYear = years[0];
+yearSelect.value = currentYear;
+} else {
+currentYear = "";
+}
+}
+
+// --- Ringkasan + Jadual + Graf mengikut view ---
+
+function renderView(){
+clearError();
+if(dailyData.length === 0){
+summaryGrid.innerHTML = '<div class="hint">Sila import fail CSV kehadiran harian terlebih dahulu.</div>';
+dataTable.innerHTML = "";
+tableWrapper.style.display = "none";
+clearChart();
+return;
+}
+
+if(currentView === "bulanan"){
+const y = currentYear || (Array.from(new Set(dailyData.map(d=>d.year))).sort((a,b)=>a-b)[0]);
+if(!y){
+summaryGrid.innerHTML = '<div class="hint">Tiada tahun dikesan dalam data.</div>';
+dataTable.innerHTML = "";
+tableWrapper.style.display = "none";
+clearChart();
+return;
+}
+currentYear = Number(y);
+yearSelect.value = currentYear;
+renderMonthlyView(currentYear);
+}else{
+renderYearlyView();
+}
+}
+
+function renderMonthlyView(year){
+const stats = computeMonthlyStats(year);
+// ringkasan tahunan dari data harian
+const dataYear = dailyData.filter(r=>r.year === Number(year));
+const days = dataYear.length;
+const sumPct = dataYear.reduce((s,r)=>s+(isNaN(r.pct)?0:r.pct),0);
+const avgPctYear = days>0 ? sumPct/days : NaN;
+const sumHadir = dataYear.reduce((s,r)=>s+r.hadir,0);
+const sumMurid = dataYear.reduce((s,r)=>s+r.murid,0);
+
+summaryGrid.innerHTML = "";
+const card1 = document.createElement("div");
+card1.className = "summary-card";
+card1.innerHTML =
+'<div class="summary-label">Purata % Kehadiran Tahunan</div>' +
+`<div class="summary-value">${formatPercent(avgPctYear)}</div>` +
+`<div class="summary-sub">Berdasarkan purata semua hari PdP tahun ${year}</div>`;
+const card2 = document.createElement("div");
+card2.className = "summary-card";
+const jan = stats[0]?.avgPct;
+const dis = stats[11]?.avgPct;
+card2.innerHTML =
+'<div class="summary-label">% Bulanan (ringkasan)</div>' +
+`<div class="summary-value">Jan: ${formatPercent(jan)} · Dis: ${formatPercent(dis)}</div>` +
+`<div class="summary-sub">Peratus ialah purata daripada % harian pada bulan berkenaan</div>`;
+const card3 = document.createElement("div");
+card3.className = "summary-card";
+card3.innerHTML =
+'<div class="summary-label">Jumlah Kedatangan Setahun</div>' +
+`<div class="summary-value">${sumHadir.toLocaleString("ms-MY")}</div>` +
+`<div class="summary-sub">${days} hari direkod · Kapasiti terkumpul ${sumMurid.toLocaleString("ms-MY")}</div>`;
+summaryGrid.appendChild(card1);
+summaryGrid.appendChild(card2);
+summaryGrid.appendChild(card3);
+
+// jadual
+let thead = "<thead><tr><th>Bulan</th><th>Hari PdP</th><th>Jumlah Hadir</th><th>Jumlah Murid (kapasiti)</th><th>% Purata Bulanan</th></tr></thead>";
+let tbody = "<tbody>";
+stats.forEach(s=>{
+tbody += "<tr>";
+tbody += `<td>${s.monthKey}</td>`;
+tbody += `<td>${s.days}</td>`;
+tbody += `<td>${s.sumHadir.toLocaleString("ms-MY")}</td>`;
+tbody += `<td>${s.sumMurid.toLocaleString("ms-MY")}</td>`;
+tbody += `<td>${formatPercent(s.avgPct)}</td>`;
+tbody += "</tr>";
+});
+tbody += "</tbody>";
+dataTable.innerHTML = thead + tbody;
+tableWrapper.style.display = "block";
+
+// graf bulanan
+const labels = stats.map(s=>s.monthKey);
+const values = stats.map(s=>isNaN(s.avgPct)?0:s.avgPct*100);
+renderChart(labels, values, "% bulanan");
+}
+
+function renderYearlyView(){
+const stats = computeYearlyStats();
+if(stats.length === 0){
+summaryGrid.innerHTML = '<div class="hint">Tiada data tahunan dikesan.</div>';
+dataTable.innerHTML = "";
+tableWrapper.style.display = "none";
+clearChart();
+return;
+}
+
+const overallDays = stats.reduce((s,r)=>s+r.days,0);
+const overallWeightedPct = stats.reduce((s,r)=>s+(isNaN(r.avgPct)?0:r.avgPct*r.days),0);
+const overallAvgPct = overallDays>0 ? overallWeightedPct/overallDays : NaN;
+
+summaryGrid.innerHTML = "";
+const card1 = document.createElement("div");
+card1.className = "summary-card";
+card1.innerHTML =
+'<div class="summary-label">Purata % Kehadiran (Sepanjang Tahun Dipaparkan)</div>' +
+`<div class="summary-value">${formatPercent(overallAvgPct)}</div>` +
+`<div class="summary-sub">Purata berwajaran berdasarkan semua hari PdP</div>`;
+const card2 = document.createElement("div");
+card2.className = "summary-card";
+const latest = stats[stats.length-1];
+card2.innerHTML =
+'<div class="summary-label">% Tahun Terkini</div>' +
+`<div class="summary-value">${formatPercent(latest.avgPct)}</div>` +
+`<div class="summary-sub">Tahun ${latest.year}</div>`;
+summaryGrid.appendChild(card1);
+summaryGrid.appendChild(card2);
+
+// jadual tahunan
+let thead = "<thead><tr><th>Tahun</th><th>Hari PdP</th><th>Jumlah Hadir</th><th>Jumlah Murid (kapasiti)</th><th>% Purata Tahunan</th></tr></thead>";
+let tbody = "<tbody>";
+stats.forEach(s=>{
+tbody += "<tr>";
+tbody += `<td>${s.year}</td>`;
+tbody += `<td>${s.days}</td>`;
+tbody += `<td>${s.sumHadir.toLocaleString("ms-MY")}</td>`;
+tbody += `<td>${s.sumMurid.toLocaleString("ms-MY")}</td>`;
+tbody += `<td>${formatPercent(s.avgPct)}</td>`;
+tbody += "</tr>";
+});
+tbody += "</tbody>";
+dataTable.innerHTML = thead + tbody;
+tableWrapper.style.display = "block";
+
+const labels = stats.map(s=>String(s.year));
+const values = stats.map(s=>isNaN(s.avgPct)?0:s.avgPct*100);
+renderChart(labels, values, "% tahunan");
+}
+
+// --- Graf ringkas (bar chart) ---
+function clearChart(){
+if(!chartCanvas || !chartCanvas.getContext) return;
+const ctx = chartCanvas.getContext("2d");
+ctx.clearRect(0,0,chartCanvas.width, chartCanvas.height);
+}
+
+function renderChart(labels, values, labelText){
+if(!chartCanvas || !chartCanvas.getContext) return;
+const ctx = chartCanvas.getContext("2d");
+const deviceWidth = chartCanvas.clientWidth || 600;
+chartCanvas.width = deviceWidth;
+chartCanvas.height = 230;
+
+const w = chartCanvas.width;
+const h = chartCanvas.height;
+
+ctx.clearRect(0,0,w,h);
+
+const paddingLeft = 35;
+const paddingRight = 10;
+const paddingTop = 10;
+const paddingBottom = 40;
+const usableW = w - paddingLeft - paddingRight;
+const usableH = h - paddingTop - paddingBottom;
+const maxVal = 100;
+
+// Axis
+ctx.strokeStyle = "#ccc";
+ctx.lineWidth = 1;
+ctx.beginPath();
+ctx.moveTo(paddingLeft, paddingTop);
+ctx.lineTo(paddingLeft, h - paddingBottom);
+ctx.lineTo(w - paddingRight, h - paddingBottom);
+ctx.stroke();
+
+ctx.font = "10px system-ui, -apple-system, sans-serif";
+ctx.fillStyle = "#555";
+
+const n = labels.length || 1;
+const gap = usableW / n;
+const barWidth = gap * 0.6;
+
+values.forEach((raw,i)=>{
+const val = Math.max(0, Math.min(100, raw));
+const barH = (val / maxVal) * usableH;
+const x = paddingLeft + i*gap + (gap-barWidth)/2;
+const y = h - paddingBottom - barH;
+
+// bar
+ctx.fillStyle = "#005b96";
+ctx.fillRect(x, y, barWidth, barH);
+
+// label X
+ctx.textAlign = "center";
+ctx.textBaseline = "top";
+ctx.fillStyle = "#555";
+ctx.fillText(labels[i], x + barWidth/2, h - paddingBottom + 2);
+
+// nilai %
+if(val > 0){
+ctx.textBaseline = "bottom";
+ctx.fillText(val.toFixed(0)+"%", x + barWidth/2, y - 2);
+}
+});
+
+// label paksi Y ringkas
+ctx.textAlign = "right";
+ctx.textBaseline = "top";
+ctx.fillText(labelText || "%", w - 4, paddingTop+2);
+}
+
+// --- Export CSV paparan semasa ---
+function exportCurrentViewCSV(){
+if(dailyData.length === 0){
+alert("Tiada data untuk dieksport. Sila import CSV dahulu.");
+return;
+}
+let lines = [];
+if(currentView === "bulanan"){
+const y = currentYear || yearSelect.value;
+if(!y){
+alert("Sila pilih tahun untuk paparan bulanan.");
+return;
+}
+const stats = computeMonthlyStats(y);
+lines.push("Bulan,HariPdP,JumlahHadir,JumlahMurid,PeratusPurataBulanan");
+stats.forEach(s=>{
+const pct = isNaN(s.avgPct) ? "" : (s.avgPct*100).toFixed(2);
+lines.push([
+s.monthKey,
+s.days,
+s.sumHadir,
+s.sumMurid,
+pct
+].join(","));
+});
+var filename = `RingkasanBulanan_${y}.csv`;
+} else {
+const stats = computeYearlyStats();
+lines.push("Tahun,HariPdP,JumlahHadir,JumlahMurid,PeratusPurataTahunan");
+stats.forEach(s=>{
+const pct = isNaN(s.avgPct) ? "" : (s.avgPct*100).toFixed(2);
+lines.push([
+s.year,
+s.days,
+s.sumHadir,
+s.sumMurid,
+pct
+].join(","));
+});
+var filename = "RingkasanTahunan.csv";
+}
+
+const csvContent = lines.join("\r\n");
+const blob = new Blob([csvContent],{type:"text/csv;charset=utf-8;"});
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = filename;
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+URL.revokeObjectURL(url);
+}
+
+// --- Event listeners ---
+csvInput.addEventListener("change", e=>{
+const file = e.target.files[0];
+if(!file) return;
+const reader = new FileReader();
+reader.onload = ev=>{
+try{
+clearError();
+const text = ev.target.result;
+const records = parseDailyCSV(text);
+if(!records.length){
+showError("Tiada rekod sah dikesan dalam fail CSV.");
+dailyData = [];
+} else {
+dailyData = records;
+}
+populateYearSelect();
+renderView();
+}catch(err){
+console.error(err);
+showError(err.message || "Ralat semasa membaca fail CSV.");
+dailyData = [];
+summaryGrid.innerHTML = "";
+dataTable.innerHTML = "";
+tableWrapper.style.display = "none";
+clearChart();
+}
+};
+reader.readAsText(file,"utf-8");
+});
+
+yearSelect.addEventListener("change", ()=>{
+currentYear = yearSelect.value ? Number(yearSelect.value) : "";
+if(currentView === "bulanan"){
+renderView();
+}
+});
+
+viewTabs.forEach(tab=>{
+tab.addEventListener("click", ()=>{
+const view = tab.dataset.view;
+currentView = view;
+viewTabs.forEach(t=>t.classList.toggle("active", t===tab));
+// jika view tahunan, tahun tak kritikal
+renderView();
+});
+});
+
+btnPrint.addEventListener("click", ()=>window.print());
+btnReset.addEventListener("click", ()=>{
+if(!confirm("Padam semua data?")) return;
+dailyData = [];
+csvInput.value = "";
+yearSelect.innerHTML = '<option value="">— Pilih selepas import —</option>';
+currentYear = "";
+summaryGrid.innerHTML = "";
+dataTable.innerHTML = "";
+tableWrapper.style.display = "none";
+clearChart();
+clearError();
+});
+btnExport.addEventListener("click", exportCurrentViewCSV);
+
+// init graf kosong
+clearChart();
+</script>
+</body>
+</html>
